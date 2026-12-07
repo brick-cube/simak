@@ -1,26 +1,78 @@
+
 @import "tailwindcss";
 
+/* ========================================
+   SIMAK CMS — GLOBAL THEME
+   Change these variables to update the UI.
+======================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #f5f8ff;
+  --foreground: #172b4d;
+
+  --surface: #ffffff;
+  --surface-secondary: #f0f5ff;
+
+  --primary: #155eef;
+  --primary-hover: #124bcc;
+  --primary-light: #e8f0ff;
+  --primary-foreground: #ffffff;
+
+  --sidebar: #102b56;
+  --sidebar-foreground: #dce8ff;
+  --sidebar-active: #1d4ed8;
+  --sidebar-hover: #193b70;
+
+  --border: #dce5f2;
+  --muted: #64748b;
+  --muted-background: #f1f5f9;
+
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+
+  --radius: 0.75rem;
 }
 
+/* Map CSS variables to Tailwind utility colors */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-hover: var(--sidebar-hover);
+
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-background: var(--muted-background);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

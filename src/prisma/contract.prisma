@@ -1,0 +1,300 @@
+// use prisma-8
+
+// SIMAK CMS database contract
+// Prisma ORM 8 contract authoring format.
+// Keep this file at: src/prisma/contract.prisma
+
+enum AdminRole {
+  ADMIN
+  EDITOR
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PageSectionType {
+  RICH_TEXT
+  IMAGE
+  IMAGE_TEXT
+  GALLERY
+  FEATURE_GRID
+  STATISTICS
+  CALL_TO_ACTION
+  DOWNLOADS
+  CUSTOM
+}
+
+enum MediaType {
+  IMAGE
+  DOCUMENT
+  VIDEO
+  OTHER
+}
+
+enum MediaCategory {
+  GENERAL
+  BANNER
+  PRODUCT
+  NEWS
+  CERTIFICATE
+  BROCHURE
+  FACILITY
+  SUSTAINABILITY
+  CAREERS
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  SPAM
+}
+
+model AdminUser {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         AdminRole     @default(EDITOR)
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  sessions     AdminSession[]
+  uploadedMedia MediaAsset[] @relation("MediaUploader")
+  createdAt    DateTime      @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model AdminSession {
+  id         Int       @id @default(autoincrement())
+  tokenHash  String    @unique
+  adminId    Int
+  admin      AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+model Page {
+  id              Int            @id @default(autoincrement())
+  slug            String         @unique
+  title           String
+  navigationLabel String?
+  excerpt         String?
+  status          ContentStatus  @default(DRAFT)
+  seoTitle        String?
+  seoDescription  String?
+  ogImageUrl      String?
+  sections        PageSection[]
+  publishedAt     DateTime?
+  createdAt       DateTime       @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model PageSection {
+  id          Int             @id @default(autoincrement())
+  pageId      Int
+  page        Page            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  sectionKey  String
+  type        PageSectionType
+  heading     String?
+  subheading  String?
+  body        String?
+  content     Json?
+  imageUrl    String?
+  imageAlt    String?
+  sortOrder   Int             @default(0)
+  isVisible   Boolean         @default(true)
+  createdAt   DateTime        @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([pageId, sectionKey])
+  @@index([pageId, sortOrder])
+}
+
+model HomepageHighlight {
+  id           Int           @id @default(autoincrement())
+  title        String
+  description  String?
+  eyebrow      String?
+  imageUrl     String?
+  imageAlt     String?
+  ctaLabel     String?
+  ctaUrl       String?
+  productId    Int?
+  product      Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  newsArticleId Int?
+  newsArticle  NewsArticle?  @relation(fields: [newsArticleId], references: [id], onDelete: SetNull)
+  status       ContentStatus @default(DRAFT)
+  sortOrder    Int           @default(0)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  createdAt    DateTime      @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  @@index([status, sortOrder])
+}
+
+model ProductCategory {
+  id          Int        @id @default(autoincrement())
+  name        String
+  slug        String     @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  products    Product[]
+  createdAt   DateTime   @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Product {
+  id             Int                @id @default(autoincrement())
+  categoryId     Int
+  category       ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name           String
+  slug           String             @unique
+  summary        String?
+  description    String?
+  specifications ProductSpecification[]
+  images         ProductImage[]
+  highlights     HomepageHighlight[]
+  status         ContentStatus      @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  publishedAt    DateTime?
+  sortOrder      Int                @default(0)
+  createdAt      DateTime           @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@index([categoryId, status])
+  @@index([status, sortOrder])
+}
+
+model ProductSpecification {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String
+  value     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([productId, sortOrder])
+}
+
+model ProductImage {
+  id        Int       @id @default(autoincrement())
+  productId Int
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaId   Int?
+  media     MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  url       String
+  altText   String?
+  caption   String?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([productId, sortOrder])
+}
+
+model NewsArticle {
+  id             Int           @id @default(autoincrement())
+  title          String
+  slug           String        @unique
+  excerpt        String?
+  content        String
+  coverImageUrl  String?
+  coverImageAlt  String?
+  authorName     String?
+  status         ContentStatus @default(DRAFT)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  attachments    NewsAttachment[]
+  highlights     HomepageHighlight[]
+  createdAt      DateTime      @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@index([status, publishedAt])
+}
+
+model NewsAttachment {
+  id             Int         @id @default(autoincrement())
+  newsArticleId  Int
+  newsArticle    NewsArticle @relation(fields: [newsArticleId], references: [id], onDelete: Cascade)
+  mediaId        Int?
+  media          MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  title          String
+  url            String
+  sortOrder      Int         @default(0)
+  createdAt      DateTime    @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@index([newsArticleId, sortOrder])
+}
+
+model MediaAsset {
+  id           Int           @id @default(autoincrement())
+  title        String
+  originalName String
+  fileName     String
+  url          String
+  storageKey   String        @unique
+  mimeType     String
+  mediaType    MediaType
+  category     MediaCategory @default(GENERAL)
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String?
+  caption      String?
+  uploadedById Int?
+  uploadedBy   AdminUser?    @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  productImages ProductImage[]
+  newsAttachments NewsAttachment[]
+  createdAt    DateTime      @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  @@index([category, mediaType])
+  @@index([uploadedById])
+}
+
+model SiteSetting {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique
+  value       String
+  description String?
+  group       String   @default("general")
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([group])
+}
+
+model ContactEnquiry {
+  id          Int           @id @default(autoincrement())
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  subject     String?
+  message     String
+  status      EnquiryStatus @default(NEW)
+  adminNotes  String?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime      @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}

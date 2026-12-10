@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 
 import { getCurrentSession } from "@/lib/auth/session";
 
@@ -23,6 +24,7 @@ export async function GET() {
       admin: session.admin,
     });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Session validation error:", error);
 
     return NextResponse.json(

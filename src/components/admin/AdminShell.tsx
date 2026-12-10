@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -32,7 +33,6 @@ const navigation = [
   {
     label: "Assets & Configuration",
     items: [
-      { name: "Media Library", href: "/admin/media", mark: "ML" },
       { name: "Enquiries", href: "/admin/enquiries", mark: "EN" },
       { name: "Site Settings", href: "/admin/settings", mark: "ST" },
     ],
@@ -96,17 +96,12 @@ export default function AdminShell({
         }`}
       >
         <div className="flex h-20 items-center border-b border-white/10 px-7">
-          <div>
-            <p className="text-xl font-bold tracking-wide text-white">
-              SIMAK
-            </p>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-200">
-              Content Management
-            </p>
-          </div>
+          <Link href="/admin/dashboard" aria-label="SIMAK admin dashboard" className="flex items-center">
+            <Image src="/logo.png" alt="SIMAK" width={160} height={48} priority className="h-10 w-auto object-contain object-left" />
+          </Link>
         </div>
 
-        <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
+        <nav className="sidebar-scrollbar-hidden flex-1 space-y-7 overflow-y-auto px-4 py-7">
           {navigation.map((group) => (
             <div key={group.label}>
               <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/60">
@@ -190,7 +185,7 @@ export default function AdminShell({
                 SIMAK Administration
               </p>
               <p className="text-xs text-muted">
-                Website content management
+                Website Content Management
               </p>
             </div>
           </div>

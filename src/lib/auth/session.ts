@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 import { db } from "@/prisma/db";
@@ -48,6 +49,8 @@ export async function getCurrentSession() {
     return null;
   }
 
+  // Prisma's query runner creates a UUID per statement; keep that read out of prerendering.
+  await io();
   const tokenHash = hashSessionToken(token);
 
   const session = await db.orm.public.AdminSession

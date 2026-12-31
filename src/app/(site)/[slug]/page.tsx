@@ -21,15 +21,15 @@ export function generateStaticParams() {
   ].map((slug) => ({ slug }));
 }
 
-export default function CorporatePage({ params }: PageProps<"/[slug]">) {
+export default function CorporatePage(props: PageProps<"/[slug]">) {
   return (
     <Suspense fallback={<CorporatePageFallback />}>
-      <CorporatePageData params={params} />
+      <CorporatePageData params={props.params} />
     </Suspense>
   );
 }
 
-async function CorporatePageData({ params }: PageProps<"/[slug]">) {
+async function CorporatePageData({ params }: Pick<PageProps<"/[slug]">, "params">) {
   await io();
   const { slug } = await params;
   if (slug === "about-isfc") redirect("/about");

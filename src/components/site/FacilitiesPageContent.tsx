@@ -30,6 +30,24 @@ const facilityHighlights = [
   },
 ];
 
+const fallbackFacilityImages: FacilityGalleryImage[] = [
+  {
+    url: "/home/facility-1.jpg",
+    altText: "Fish handling and conveying at the SIMAK facility",
+    title: "Fish handling and conveying",
+  },
+  {
+    url: "/home/facility-2.jpg",
+    altText: "Seafood preparation and packing line at the SIMAK facility",
+    title: "Preparation and packing line",
+  },
+  {
+    url: "/home/facility-3.jpg",
+    altText: "Retort sterilisation equipment at the SIMAK facility",
+    title: "Retort sterilisation",
+  },
+];
+
 export default function FacilitiesPageContent({
   title,
   navigationLabel,
@@ -45,6 +63,7 @@ export default function FacilitiesPageContent({
   images: FacilityGalleryImage[];
   footer: FooterDetails;
 }) {
+  const galleryImages = images.length ? images : fallbackFacilityImages;
   const numberStats = [
     {
       value: stats.annual_cans,
@@ -101,9 +120,9 @@ export default function FacilitiesPageContent({
             Seafood processing technology, automated production lines and
             quality control systems.
           </p>
-          {images.length ? (
+          {galleryImages.length ? (
             <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {images.map((image, index) => (
+              {galleryImages.map((image, index) => (
                 <figure key={`${image.url}-${index}`} className="min-w-0">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-surface-secondary">
                     <Image

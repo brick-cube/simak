@@ -105,7 +105,7 @@ export default function MediaLibrary() {
           </div>
           <label className="block text-xs font-semibold text-foreground">Alt text<input value={altText} onChange={(event) => setAltText(event.target.value)} maxLength={250} placeholder="Describe the image for accessibility" className="mt-2 h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-normal placeholder:text-muted" /></label>
           <button type="submit" disabled={uploading || !file} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-action-deep to-action-blue px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"><Upload size={16} />{uploading ? "Uploading…" : "Upload to library"}</button>
-          <p className="text-xs leading-5 text-muted">Facility images are used in the homepage Facilities section. The three newest facility images appear there automatically.</p>
+          <p className="text-xs leading-5 text-muted">Facility images appear in the homepage and Facilities page galleries. The newest images in this category are shown automatically.</p>
         </form>
         <div className="hidden min-h-[280px] place-items-center rounded-xl border border-dashed border-border bg-background p-8 text-center lg:grid"><div><span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary-light text-action-blue"><ImagePlus size={25} /></span><h3 className="mt-4 text-sm font-bold text-foreground">Keep your website visuals together</h3><p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-muted">Upload approved images once, then copy their Cloudinary URL into the relevant page content when needed.</p></div></div>
       </section>

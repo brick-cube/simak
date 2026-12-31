@@ -1,19 +1,17 @@
 import { Suspense } from "react";
 import ProductCategoryContent from "@/components/site/ProductCategoryContent";
 
-export default function ProductCategoryPage({
-  params,
-}: PageProps<"/products/[categorySlug]">) {
+export default function ProductCategoryPage(props: PageProps<"/products/[categorySlug]">) {
   return (
     <Suspense fallback={<CategoryPageFallback />}>
-      <ProductCategoryData params={params} />
+      <ProductCategoryData params={props.params} />
     </Suspense>
   );
 }
 
 async function ProductCategoryData({
   params,
-}: PageProps<"/products/[categorySlug]">) {
+}: Pick<PageProps<"/products/[categorySlug]">, "params">) {
   const { categorySlug } = await params;
   return <ProductCategoryContent categorySlug={categorySlug} />;
 }

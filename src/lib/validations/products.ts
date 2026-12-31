@@ -12,6 +12,8 @@ const imageSchema = z.object({
 export const categorySchema = z.object({
   name: z.string().trim().min(1).max(120), slug: slugSchema, description: optionalText(2000),
   imageUrl: z.union([z.string().trim().url().max(2048), z.literal("")]).nullable().optional(),
+  preparations: z.array(z.string().trim().min(1).max(120)).max(50).default([]),
+  cuts: z.array(z.string().trim().min(1).max(120)).max(50).default([]),
   sortOrder: z.number().int().min(0).max(10000).default(0), isActive: z.boolean().default(true),
 });
 
@@ -20,6 +22,5 @@ export const productSchema = z.object({
   summary: optionalText(500), description: optionalText(30000),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
   seoTitle: optionalText(180), seoDescription: optionalText(500), sortOrder: z.number().int().min(0).max(10000).default(0),
-  specifications: z.array(z.object({ label: z.string().trim().min(1).max(120), value: z.string().trim().min(1).max(500) })).max(100).default([]),
   images: z.array(imageSchema).max(10).default([]),
 });

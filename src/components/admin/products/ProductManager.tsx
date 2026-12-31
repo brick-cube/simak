@@ -42,7 +42,7 @@ export default function ProductManager({ role }: { role: "ADMIN" | "EDITOR" }) {
 
   return <div className="space-y-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div><p className="text-sm font-semibold text-primary">WEBSITE CONTENT</p><h1 className="mt-1 text-3xl font-bold">Products</h1><p className="mt-2 text-sm text-muted">Manage catalog entries, specifications, images and publishing.</p></div>
+      <div><p className="text-sm font-semibold text-primary">WEBSITE CONTENT</p><h1 className="mt-1 text-3xl font-bold">Products</h1><p className="mt-2 text-sm text-muted">Manage catalog entries, images and publishing. Preparations and cuts are managed on each product category.</p></div>
       <div className="flex gap-2"><Link href="/admin/products/categories" className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold hover:border-primary">Categories</Link><Link href="/admin/products/new" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Add product</Link></div>
     </div>
     <section className="rounded-xl border border-border bg-surface p-4">

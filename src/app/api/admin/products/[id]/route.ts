@@ -16,7 +16,7 @@ export async function GET(_request: Request, context: RouteContext) {
   if (!id) return Response.json({ error: "Invalid product id." }, { status: 400 });
   const product = await db.orm.public.Product.where({ id }).include("category")
     .include("images", (images) => images.orderBy((image) => image.sortOrder.asc()))
-    .include("specifications", (specifications) => specifications.orderBy((specification) => specification.sortOrder.asc())).first();
+    .first();
   return product ? Response.json({ product }) : Response.json({ error: "Product not found." }, { status: 404 });
 }
 
@@ -31,15 +31,13 @@ export async function PUT(request: Request, context: RouteContext) {
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid product." }, { status: 400 });
   const existing = await db.orm.public.Product.where({ id }).first();
   if (!existing) return Response.json({ error: "Product not found." }, { status: 404 });
-  const { specifications, images, ...data } = parsed.data;
+  const { images, ...data } = parsed.data;
   const preparedImages = await prepareProductImages(images, requestData.files);
   if ("error" in preparedImages) return Response.json({ error: preparedImages.error }, { status: preparedImages.status });
   try {
     await db.transaction(async (tx) => {
       await tx.orm.public.Product.where({ id }).update({ ...data, publishedAt: data.status === "PUBLISHED" ? (existing.publishedAt ?? new Date()) : null });
-      await tx.orm.public.ProductSpecification.where({ productId: id }).delete();
       await tx.orm.public.ProductImage.where({ productId: id }).delete();
-      for (const [sortOrder, item] of specifications.entries()) await tx.orm.public.ProductSpecification.create({ productId: id, ...item, sortOrder });
       for (const [sortOrder, item] of preparedImages.images.entries()) await tx.orm.public.ProductImage.create({ productId: id, ...item, altText: item.altText || null, caption: item.caption || null, sortOrder });
     });
     return Response.json({ success: true });

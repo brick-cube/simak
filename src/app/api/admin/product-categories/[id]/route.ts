@@ -24,8 +24,9 @@ export async function PATCH(request: Request, context: RouteContext) {
     try { uploaded = await uploadCloudinaryImage(requestData.imageFile, "simak/product-categories"); }
     catch (error) {
       const message = error instanceof Error ? error.message : "";
+      console.error("Cloudinary category image upload failed:", message || "Unknown provider error.");
       const status = message.includes("not configured") ? 503 : message.includes("Cover images") || message.includes("Use a JPEG") ? 400 : 502;
-      return Response.json({ error: status === 503 ? "Cloudinary is not configured on the server." : status === 400 ? message : "Cloudinary could not upload the category image." }, { status });
+      return Response.json({ error: status === 503 ? "Cloudinary is not configured on the server." : status === 400 ? message : `Cloudinary category upload failed: ${message || "Unknown provider error."}` }, { status });
     }
   }
   try {

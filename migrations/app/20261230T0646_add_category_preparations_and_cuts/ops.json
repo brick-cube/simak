@@ -1,0 +1,281 @@
+[
+  {
+    "id": "dropTable.ProductSpecification",
+    "label": "Drop table \"ProductSpecification\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProductSpecification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProductSpecification\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProductSpecification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProductSpecification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"ProductSpecification\"",
+        "sql": "DROP TABLE \"public\".\"ProductSpecification\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProductSpecification\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProductSpecification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProductSpecification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductCategory.cuts",
+    "label": "Add column \"cuts\" to \"ProductCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cuts",
+        "table": "ProductCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cuts\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "cuts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cuts\" on \"ProductCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cuts\"",
+        "sql": "ALTER TABLE \"public\".\"ProductCategory\" ADD COLUMN \"cuts\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cuts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "cuts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cuts\" on \"ProductCategory\""
+        }
+      },
+      {
+        "description": "verify column \"cuts\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "cuts",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"cuts\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "cuts",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductCategory.preparations",
+    "label": "Add column \"preparations\" to \"ProductCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "preparations",
+        "table": "ProductCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"preparations\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "preparations"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"preparations\" on \"ProductCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"preparations\"",
+        "sql": "ALTER TABLE \"public\".\"ProductCategory\" ADD COLUMN \"preparations\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"preparations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "preparations"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"preparations\" on \"ProductCategory\""
+        }
+      },
+      {
+        "description": "verify column \"preparations\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "preparations",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"preparations\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductCategory",
+          "preparations",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ProductCategory.ProductCategory_cuts_elem_not_null_b7c1fb3a",
+    "label": "Add check constraint \"ProductCategory_cuts_elem_not_null_b7c1fb3a\" on \"ProductCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ProductCategory_cuts_elem_not_null_b7c1fb3a",
+        "table": "ProductCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProductCategory_cuts_elem_not_null_b7c1fb3a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProductCategory_cuts_elem_not_null_b7c1fb3a",
+          "public",
+          "\"public\".\"ProductCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProductCategory_cuts_elem_not_null_b7c1fb3a\" on \"ProductCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ProductCategory_cuts_elem_not_null_b7c1fb3a\"",
+        "sql": "ALTER TABLE \"public\".\"ProductCategory\" ADD CONSTRAINT \"ProductCategory_cuts_elem_not_null_b7c1fb3a\" CHECK (array_position(\"cuts\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ProductCategory_cuts_elem_not_null_b7c1fb3a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ProductCategory_cuts_elem_not_null_b7c1fb3a",
+          "public",
+          "\"public\".\"ProductCategory\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ProductCategory.ProductCategory_preparations_elem_not_null_a734a7a5",
+    "label": "Add check constraint \"ProductCategory_preparations_elem_not_null_a734a7a5\" on \"ProductCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ProductCategory_preparations_elem_not_null_a734a7a5",
+        "table": "ProductCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ProductCategory_preparations_elem_not_null_a734a7a5\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProductCategory_preparations_elem_not_null_a734a7a5",
+          "public",
+          "\"public\".\"ProductCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ProductCategory_preparations_elem_not_null_a734a7a5\" on \"ProductCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ProductCategory_preparations_elem_not_null_a734a7a5\"",
+        "sql": "ALTER TABLE \"public\".\"ProductCategory\" ADD CONSTRAINT \"ProductCategory_preparations_elem_not_null_a734a7a5\" CHECK (array_position(\"preparations\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ProductCategory_preparations_elem_not_null_a734a7a5\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ProductCategory_preparations_elem_not_null_a734a7a5",
+          "public",
+          "\"public\".\"ProductCategory\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

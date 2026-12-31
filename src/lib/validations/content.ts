@@ -39,12 +39,8 @@ export const corporatePageSections: Record<(typeof corporateSlugs)[number], { ke
   home: [{ key: "home-introduction", label: "Company introduction", sortOrder: 0 }],
   "about-isfc": [
     { key: "company-profile", label: "Company profile", sortOrder: 0 },
-    { key: "vision-mission", label: "Vision and mission", sortOrder: 1 },
   ],
-  "facilities-capabilities": [
-    { key: "facilities-overview", label: "Facilities overview", sortOrder: 0 },
-    { key: "capabilities", label: "Capabilities", sortOrder: 1 },
-  ],
+  "facilities-capabilities": [],
   products: [{ key: "products-introduction", label: "Products introduction", sortOrder: 0 }],
   "quality-certifications": [
     { key: "quality-commitment", label: "Quality commitment", sortOrder: 0 },

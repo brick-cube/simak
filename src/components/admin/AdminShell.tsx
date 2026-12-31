@@ -33,6 +33,7 @@ const navigation = [
   {
     label: "Assets & Configuration",
     items: [
+      { name: "Media Library", href: "/admin/media", mark: "ML" },
       { name: "Enquiries", href: "/admin/enquiries", mark: "EN" },
       { name: "Site Settings", href: "/admin/settings", mark: "ST" },
     ],
@@ -205,3 +206,5 @@ export default function AdminShell({
     </div>
   );
 }
+
+

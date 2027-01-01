@@ -182,10 +182,9 @@ export default function ProductExplorer({
           <div
             className="
               product-explorer-image
-              relative min-h-[160px] overflow-hidden
+              relative aspect-[4/3] w-full self-start overflow-hidden
               rounded-[21px]
               bg-[#dff2fb]
-              sm:min-h-[320px]
             "
           >
 
@@ -200,7 +199,7 @@ export default function ProductExplorer({
                 fill
                 unoptimized
                 sizes="(max-width: 1024px) 95vw, 52vw"
-                className="object-cover object-center"
+                className="object-contain object-center"
               />
             ) : (
               <div className="absolute inset-0 grid place-items-center p-8">

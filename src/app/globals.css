@@ -166,10 +166,6 @@ body {
   transition: transform 500ms ease;
 }
 
-.product-explorer-image:hover img {
-  transform: scale(1.025);
-}
-
 @keyframes hero-card-float {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -9px, 0); }

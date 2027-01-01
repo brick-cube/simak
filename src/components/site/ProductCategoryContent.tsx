@@ -51,7 +51,7 @@ export default async function ProductCategoryContent({
                   key={product.id}
                   className="overflow-hidden rounded-[24px] border border-border bg-white"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#dff2fb]">
+                  <div className="relative aspect-[9/5] overflow-hidden bg-[#dff2fb]">
                     {image ? (
                       <Image
                         src={image.url}
@@ -59,7 +59,7 @@ export default async function ProductCategoryContent({
                         fill
                         unoptimized
                         sizes="(max-width: 640px) 92vw, (max-width: 1280px) 46vw, 31vw"
-                        className="object-cover"
+                        className="object-contain"
                       />
                     ) : (
                       <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">

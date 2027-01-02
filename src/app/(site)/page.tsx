@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { HeroSection } from "@/components/site/home/HeroAndStats";
+import { HomeHero } from "@/components/site/home/HomeEditorial";
 import { HomePageContent } from "@/components/site/home/HomePageContent";
 import HomepageBannerContent from "@/components/site/home/HomepageBannerContent";
 
@@ -10,7 +10,7 @@ export default function HomePage() {
       <Suspense fallback={<div className="aspect-[7/3] w-full animate-pulse bg-surface-secondary" aria-hidden="true" />}>
         <HomepageBannerContent />
       </Suspense>
-      <HeroSection />
+      <HomeHero />
       <Suspense fallback={<HomeContentFallback />}>
         <HomePageContent />
       </Suspense>

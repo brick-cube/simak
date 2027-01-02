@@ -112,6 +112,131 @@ body {
   background-size: auto, 56px 56px, 56px 56px, auto;
 }
 
+.homepage-banner-backdrop {
+  background-color: var(--hero-navy);
+  background-image:
+    linear-gradient(rgb(185 231 255 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(185 231 255 / 7%) 1px, transparent 1px),
+    linear-gradient(120deg, var(--hero-deep), var(--hero-blue));
+  background-size: 64px 64px, 64px 64px, auto;
+}
+
+.seafood-tin {
+  padding: clamp(8px, 1vw, 16px) clamp(10px, 1.4vw, 22px);
+  border: 1px solid #92a2ad;
+  border-radius: clamp(24px, 3.4vw, 52px);
+  background: linear-gradient(115deg, #a3b1bb 0%, #f5f8f9 12%, #b7c4cd 29%, #edf2f5 49%, #9eafb9 72%, #eaf0f3 88%, #a6b4be 100%);
+  box-shadow:
+    inset 0 0 0 2px #eef3f6,
+    inset 0 0 0 5px #a5b4be,
+    inset 0 0 0 7px #dce5ea,
+    0 12px 24px rgb(31 57 75 / 18%);
+}
+
+.seafood-tin-label {
+  overflow: hidden;
+  border: 1px solid #8396a3;
+  border-radius: clamp(15px, 2.4vw, 37px);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 65%), 0 0 0 4px rgb(96 116 130 / 38%);
+}
+
+.seafood-tin-tab {
+  position: absolute;
+  top: -5px;
+  right: 7%;
+  width: clamp(30px, 3.8vw, 58px);
+  height: auto;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 2px 2px rgb(27 47 62 / 28%));
+  pointer-events: none;
+}
+
+.home-hero-photo {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+}
+
+@media (max-width: 1023px) {
+  .home-hero-photo {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+.home-hero-grid {
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, rgb(0 0 0 / 65%) 75%, transparent);
+  mask-image: linear-gradient(90deg, #000 45%, rgb(0 0 0 / 65%) 75%, transparent);
+}
+
+.home-hero-grid path {
+  fill: none;
+  stroke: #b9e7ff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+  animation: hero-grid-draw 6s linear infinite;
+}
+
+@media (width < 1024px) and (width >= 641px) {
+  .home-hero-grid .hero-grid-vertical:not([data-tablet]) {
+    display: none;
+  }
+}
+
+@media (width < 641px) {
+  .home-hero-grid .hero-grid-vertical:not([data-mobile]) {
+    display: none;
+  }
+}
+
+@keyframes hero-grid-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  18% { opacity: 0.4; }
+  50% { stroke-dashoffset: 0; opacity: 0.6; }
+  82% { opacity: 0.4; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+.home-title-wave {
+  color: #fff;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .home-title-wave {
+    display: block;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 100' preserveAspectRatio='none'%3E%3Cpath fill='%238cdefb' d='M0 52 C60 25 120 25 180 52 S300 79 360 52 V100 H0Z'/%3E%3C/svg%3E");
+    background-size: 360px 100%;
+    background-repeat: repeat-x;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: hero-title-wave 5s linear infinite;
+  }
+}
+
+@keyframes hero-title-wave {
+  from { background-position: 0 0; }
+  to { background-position: 360px 0; }
+}
+
+.home-blue-grid {
+  background-color: #f3f7f9;
+  background-image:
+    linear-gradient(rgb(28 105 151 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(28 105 151 / 5%) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.home-investor-section {
+  background-color: var(--hero-navy);
+  background-image:
+    radial-gradient(ellipse at 95% 0%, rgb(11 82 140 / 40%), transparent 55%),
+    linear-gradient(rgb(160 205 240 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(160 205 240 / 5%) 1px, transparent 1px);
+  background-size: auto, 64px 64px, 64px 64px;
+}
+
 .hero-stat {
   box-shadow: 0 16px 35px color-mix(in srgb, var(--hero-navy) 12%, transparent);
 }
@@ -177,6 +302,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home-hero-grid path {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.15;
+  }
+
+  .home-title-wave {
+    animation: none;
+  }
+
   .hero-callout,
   .cert-track,
   .product-explorer-image img {

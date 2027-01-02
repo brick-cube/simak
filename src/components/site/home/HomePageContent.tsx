@@ -1,20 +1,9 @@
 import { io } from "next/cache";
-import ProductExplorer from "./ProductExplorer";
-import { HomepageStats, StatsSection } from "./HeroAndStats";
-import { CompanySection } from "./CompanySection";
-import {
-  FacilitySection,
-  type FacilityImage,
-  ProcessSection,
-  SustainabilitySection,
-  TradeSection,
-} from "./CompanySections";
-import { MarketsSection, QualitySection } from "./MarketsSection";
-import {
-  ContactFooter,
-  InvestorSection,
-  QuestionsSection,
-} from "./ClosingSections";
+import HomeRangeExplorer from "./HomeRangeExplorer";
+import type { HomepageStats } from "./HeroAndStats";
+import type { FacilityImage } from "./CompanySections";
+import { HomeNumbers, HomeCompany, HomeProcess, HomeTrade, HomeFacility, HomeSustainability, HomeMarkets, HomeQuality, HomeClosing } from "./HomeEditorial";
+import { ContactFooter } from "./ClosingSections";
 import { db } from "@/prisma/db";
 import { getPublicProductRanges } from "@/lib/site-products";
 
@@ -95,47 +84,26 @@ export async function HomePageContent() {
 
   return (
     <>
-      <StatsSection values={stats} />
-      <ProductExplorer ranges={ranges} />
-      <CompanySection
-        heading={
-          companyIntro?.heading?.trim() ||
-          "The future of seafood starts with the ocean"
-        }
+      <HomeNumbers values={stats} />
+      <HomeRangeExplorer ranges={ranges} />
+      <HomeCompany
+        heading={companyIntro?.heading?.trim() || "The future of seafood starts with the ocean"}
         paragraphs={companyCopy}
         imageUrl={companyImage}
-        imageAlt={
-          companyIntro?.imageAlt?.trim() ||
-          "Seafood products and the coast near Duqm, Oman"
-        }
+        imageAlt={companyIntro?.imageAlt?.trim() || "Seafood products and the coast near Duqm, Oman"}
       />
-      <ProcessSection />
-      <TradeSection />
-      <FacilitySection heading="Built for seafood processing" text="Automated production lines and quality control under one roof." images={facilityImages} />
-      <SustainabilitySection
-        heading={
-          sustainabilityIntro?.heading?.trim() || "Protecting what feeds us"
-        }
-        text={
-          sustainabilityIntro?.body?.trim() ||
-          "We work to protect marine life and make better use of the resources that sustain our operations."
-        }
-        imageUrl={
-          sustainabilityAsset?.url ||
-          sustainabilityIntro?.imageUrl ||
-          companyImage
-        }
-        imageAlt={
-          sustainabilityAsset?.altText ||
-          sustainabilityAsset?.title ||
-          sustainabilityIntro?.imageAlt ||
-          "Sustainability at SIMAK"
-        }
+      <HomeProcess />
+      <HomeTrade />
+      <HomeFacility images={facilityImages} />
+      <HomeSustainability
+        heading={sustainabilityIntro?.heading?.trim() || "Protecting what feeds us"}
+        text={sustainabilityIntro?.body?.trim() || "We work to protect marine life and make better use of the resources that sustain our operations."}
+        imageUrl={sustainabilityAsset?.url || sustainabilityIntro?.imageUrl || companyImage}
+        imageAlt={sustainabilityAsset?.altText || sustainabilityAsset?.title || sustainabilityIntro?.imageAlt || "Sustainability at SIMAK"}
       />
-      <MarketsSection marketCount={stats.export_markets} />
-      <QualitySection />
-      <InvestorSection />
-      <QuestionsSection />
+      <HomeMarkets count={stats.export_markets} />
+      <HomeQuality />
+      <HomeClosing />
       <ContactFooter details={footer} />
     </>
   );

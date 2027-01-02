@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import LandscapeImageCropper from "./LandscapeImageCropper";
 
 type Category = { id: number; name: string; isActive: boolean };
-type ImageItem = { url: string; altText: string; caption: string; file?: File; preview?: string };
+type ImageItem = { url: string; altText: string; caption: string; file?: File; localId?: number; cropPending?: boolean };
 type ProductData = { id: number; categoryId: number; name: string; slug: string; summary: string | null; description: string | null; status: "DRAFT" | "PUBLISHED" | "ARCHIVED"; seoTitle: string | null; seoDescription: string | null; sortOrder: number; images: ImageItem[] };
 const blankImage: ImageItem = { url: "", altText: "", caption: "" };
 
@@ -16,6 +17,7 @@ export default function ProductEditor({ productId }: { productId?: number }) {
   const [form, setForm] = useState({ categoryId: 0, name: "", slug: "", summary: "", description: "", status: "DRAFT" as ProductData["status"], seoTitle: "", seoDescription: "", sortOrder: 0, images: [] as ImageItem[] });
   const [loading, setLoading] = useState(Boolean(productId));
   const [saving, setSaving] = useState(false);
+  const nextImageId = useRef(0);
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -29,7 +31,8 @@ export default function ProductEditor({ productId }: { productId?: number }) {
           const productData = await productResponse.json();
           if (!productResponse.ok) throw new Error(productData.error ?? "Could not load product.");
           const product = productData.product as ProductData;
-          if (active) setForm({ categoryId: product.categoryId, name: product.name, slug: product.slug, summary: product.summary ?? "", description: product.description ?? "", status: product.status, seoTitle: product.seoTitle ?? "", seoDescription: product.seoDescription ?? "", sortOrder: product.sortOrder, images: product.images.map((image) => ({ url: image.url, altText: image.altText ?? "", caption: image.caption ?? "" })) });
+          if (active) nextImageId.current = product.images.length;
+          if (active) setForm({ categoryId: product.categoryId, name: product.name, slug: product.slug, summary: product.summary ?? "", description: product.description ?? "", status: product.status, seoTitle: product.seoTitle ?? "", seoDescription: product.seoDescription ?? "", sortOrder: product.sortOrder, images: product.images.map((image, index) => ({ localId: index, url: image.url, altText: image.altText ?? "", caption: image.caption ?? "" })) });
         }
       } catch (error) { toast.error(error instanceof Error ? error.message : "Could not load editor."); }
       finally { if (active) setLoading(false); }
@@ -41,6 +44,7 @@ export default function ProductEditor({ productId }: { productId?: number }) {
   function updateName(name: string) { setForm((current) => ({ ...current, name, ...(productId ? {} : { slug: name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }) })); }
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (form.images.some((image) => image.cropPending)) { toast.error("Apply or cancel each image crop before saving."); return; }
     if (!form.categoryId) { toast.error("Create a product category first."); return; }
     setSaving(true);
     try {
@@ -68,7 +72,29 @@ export default function ProductEditor({ productId }: { productId?: number }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6">
         <section className="space-y-4 rounded-xl border border-border bg-surface p-5"><h2 className="font-semibold">Product details</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="Product name"><input required maxLength={180} value={form.name} onChange={(event) => updateName(event.target.value)} className={inputClass} /></Field><Field label="Category"><select required value={form.categoryId} onChange={(event) => update("categoryId", Number(event.target.value))} className={inputClass}><option value={0}>Select category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></Field></div><Field label="URL slug"><input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={120} value={form.slug} onChange={(event) => update("slug", event.target.value)} className={inputClass} /><span className="text-xs text-muted">Lowercase letters, numbers and hyphens.</span></Field><Field label="Summary"><textarea maxLength={500} rows={3} value={form.summary} onChange={(event) => update("summary", event.target.value)} className={inputClass} /></Field><Field label="Description"><textarea maxLength={30000} rows={8} value={form.description} onChange={(event) => update("description", event.target.value)} className={inputClass} /></Field></section>
-        <section className="space-y-4 rounded-xl border border-border bg-surface p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold">Image gallery</h2><p className="mt-1 text-xs text-muted">Upload JPEG, PNG, WebP or AVIF images to Cloudinary when you save. Maximum 10 images, 5 MB each.</p></div><button type="button" disabled={form.images.length >= 10} onClick={() => update("images", [...form.images, { ...blankImage }])} className={`${secondaryButton} disabled:opacity-50`}>Add image</button></div>{form.images.length === 0 && <p className="rounded-lg bg-surface-secondary p-4 text-sm text-muted">No gallery images added.</p>}{form.images.map((image, index) => <div className="grid gap-3 rounded-lg border border-border p-3" key={index}><div className="flex items-center justify-between"><span className="text-sm font-medium">Image {index + 1}</span><button type="button" onClick={() => { if (image.preview) URL.revokeObjectURL(image.preview); update("images", form.images.filter((_, i) => i !== index)); }} className="text-sm text-danger">Remove</button></div><label className="grid gap-1.5 text-sm font-medium">Choose image file<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; if (image.preview) URL.revokeObjectURL(image.preview); const preview = URL.createObjectURL(file); update("images", form.images.map((item, i) => i === index ? { ...item, file, preview, url: "" } : item)); }} className="block w-full text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-primary-light file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary" /></label>{(image.preview || image.url) && <img src={image.preview || image.url} alt={image.altText} className="max-h-48 w-fit rounded-lg border border-border object-contain" />}<Field label="Or use an existing image URL"><input type="url" aria-label="Image URL" placeholder="https://…" value={image.url} onChange={(event) => { if (image.preview) URL.revokeObjectURL(image.preview); update("images", form.images.map((item, i) => i === index ? { ...item, url: event.target.value, file: undefined, preview: undefined } : item)); }} className={inputClass} /></Field><div className="grid gap-3 sm:grid-cols-2"><input aria-label="Alt text" placeholder="Alt text" value={image.altText} onChange={(event) => update("images", form.images.map((item, i) => i === index ? { ...item, altText: event.target.value } : item))} className={inputClass} /><input aria-label="Caption" placeholder="Caption" value={image.caption} onChange={(event) => update("images", form.images.map((item, i) => i === index ? { ...item, caption: event.target.value } : item))} className={inputClass} /></div></div>)}</section>
+        <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
+          <div className="flex items-center justify-between">
+            <div><h2 className="font-semibold">Image gallery</h2><p className="mt-1 text-xs text-muted">Crop images to 16:9 before saving to Cloudinary. Maximum 10 images.</p></div>
+            <button type="button" disabled={form.images.length >= 10} onClick={() => {
+              const localId = nextImageId.current++;
+              setForm((current) => ({ ...current, images: [...current.images, { ...blankImage, localId }] }));
+            }} className={`${secondaryButton} disabled:opacity-50`}>Add image</button>
+          </div>
+          {form.images.length === 0 && <p className="rounded-lg bg-surface-secondary p-4 text-sm text-muted">No gallery images added.</p>}
+          {form.images.map((image, index) => <div className="grid gap-3 rounded-lg border border-border p-3" key={image.localId}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">Image {index + 1}</span>
+              <button type="button" onClick={() => setForm((current) => ({ ...current, images: current.images.filter((item) => item.localId !== image.localId) }))} className="text-sm text-danger">Remove</button>
+            </div>
+            <LandscapeImageCropper valueUrl={image.url}
+              onChange={(file) => setForm((current) => ({ ...current, images: current.images.map((item) => item.localId === image.localId ? { ...item, file: file ?? undefined } : item) }))}
+              onPendingChange={(cropPending) => setForm((current) => ({ ...current, images: current.images.map((item) => item.localId === image.localId ? { ...item, cropPending } : item) }))} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input aria-label="Alt text" placeholder="Alt text" value={image.altText} onChange={(event) => setForm((current) => ({ ...current, images: current.images.map((item) => item.localId === image.localId ? { ...item, altText: event.target.value } : item) }))} className={inputClass} />
+              <input aria-label="Caption" placeholder="Caption" value={image.caption} onChange={(event) => setForm((current) => ({ ...current, images: current.images.map((item) => item.localId === image.localId ? { ...item, caption: event.target.value } : item) }))} className={inputClass} />
+            </div>
+          </div>)}
+        </section>
       </div>
       <aside className="space-y-6"><section className="space-y-4 rounded-xl border border-border bg-surface p-5"><h2 className="font-semibold">Publishing</h2><Field label="Status"><select value={form.status} onChange={(event) => update("status", event.target.value as ProductData["status"])} className={inputClass}><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="ARCHIVED">Archived</option></select></Field><Field label="Sort order"><input type="number" min={0} max={10000} value={form.sortOrder} onChange={(event) => update("sortOrder", Number(event.target.value))} className={inputClass} /></Field></section><section className="space-y-4 rounded-xl border border-border bg-surface p-5"><h2 className="font-semibold">SEO</h2><Field label="SEO title"><input maxLength={180} value={form.seoTitle} onChange={(event) => update("seoTitle", event.target.value)} className={inputClass} /></Field><Field label="SEO description"><textarea rows={5} maxLength={500} value={form.seoDescription} onChange={(event) => update("seoDescription", event.target.value)} className={inputClass} /></Field></section></aside>
     </div>

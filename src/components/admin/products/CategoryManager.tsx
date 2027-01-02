@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import LandscapeImageCropper from "./LandscapeImageCropper";
 
 type Category = {
   id: number;
@@ -39,7 +40,8 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
   const [form, setForm] = useState(fresh);
   const [editing, setEditing] = useState<number | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [cropPending, setCropPending] = useState(false);
+  const [cropVersion, setCropVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -60,19 +62,11 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
     void load();
   }, [load]);
 
-  useEffect(() => {
-    if (!imageFile) {
-      setImagePreview("");
-      return;
-    }
-    const preview = URL.createObjectURL(imageFile);
-    setImagePreview(preview);
-    return () => URL.revokeObjectURL(preview);
-  }, [imageFile]);
-
   function startEdit(category: Category) {
     setEditing(category.id);
     setImageFile(null);
+    setCropPending(false);
+    setCropVersion((version) => version + 1);
     setForm({
       name: category.name,
       slug: category.slug,
@@ -103,6 +97,7 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (cropPending) { toast.error("Apply or cancel the image crop before saving."); return; }
     setSaving(true);
     try {
       const formData = new FormData();
@@ -130,6 +125,7 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
       setEditing(null);
       setForm(fresh);
       setImageFile(null);
+      setCropVersion((version) => version + 1);
       await load();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save category.");
@@ -292,36 +288,8 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
           </div>
 
           <div className="grid gap-2">
-            <label className="grid gap-1.5 text-sm font-medium">
-              Category image
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-primary-light file:px-3 file:py-2 file:text-sm file:font-semibold file:text-primary"
-              />
-            </label>
-            <p className="text-xs text-muted">
-              Upload JPEG, PNG, WebP or AVIF to Cloudinary, up to 5 MB.
-            </p>
-            {(imagePreview || form.imageUrl) && (
-              <div className="flex items-start gap-3">
-                <img
-                  src={imagePreview || form.imageUrl}
-                  alt=""
-                  className="size-24 rounded-lg border border-border object-cover"
-                />
-                {imageFile && (
-                  <button
-                    type="button"
-                    onClick={() => setImageFile(null)}
-                    className="rounded-lg border border-border px-3 py-2 text-sm"
-                  >
-                    Use current image
-                  </button>
-                )}
-              </div>
-            )}
+            <p className="text-sm font-medium">Category image · 16:9</p>
+            <LandscapeImageCropper key={cropVersion} valueUrl={form.imageUrl} onChange={setImageFile} onPendingChange={setCropPending} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -350,7 +318,7 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
 
           <div className="flex gap-2">
             <button
-              disabled={saving}
+              disabled={saving || cropPending}
               className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
             >
               {saving ? "Saving…" : editing ? "Save changes" : "Create category"}
@@ -362,6 +330,8 @@ export default function CategoryManager({ role }: { role: "ADMIN" | "EDITOR" }) 
                   setEditing(null);
                   setForm(fresh);
                   setImageFile(null);
+                  setCropPending(false);
+                  setCropVersion((version) => version + 1);
                 }}
                 className="rounded-lg border border-border px-4 py-2.5 text-sm"
               >

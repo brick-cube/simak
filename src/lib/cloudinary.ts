@@ -31,10 +31,28 @@ function cloudinaryErrorMessage(value: unknown): string {
   if ("error" in value) return cloudinaryErrorMessage(value.error);
 
   const details = value as Record<string, unknown>;
+  if (typeof details.code === "string") return `Cloudinary connection error: ${details.code}.`;
   if (typeof details.http_code === "number") {
     return `Cloudinary request failed with HTTP ${details.http_code}.`;
   }
   return "";
+}
+
+export function signNewsImageUpload(kind: "cover" | "inline") {
+  const client = configureCloudinary();
+  const params = {
+    allowed_formats: "jpg,jpeg,png,webp,avif",
+    folder: kind === "cover" ? "simak/news/covers" : "simak/news/inline",
+    public_id: randomUUID(),
+    timestamp: Math.floor(Date.now() / 1000),
+  };
+  const signature = client.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET!);
+  return {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
+    apiKey: process.env.CLOUDINARY_API_KEY!,
+    params,
+    signature,
+  };
 }
 
 function configureCloudinary() {
@@ -50,48 +68,42 @@ function configureCloudinary() {
 
 export async function uploadCloudinaryImage(file: File, folder: string): Promise<{ url: string; publicId: string }> {
   if (file.size <= 0 || file.size > MAX_COVER_SIZE) throw new Error("Cover images must be 5 MB or smaller.");
-  if (!getSupportedImageType(file)) throw new Error("Use a JPEG, PNG, WebP or AVIF cover image.");
+  const imageType = getSupportedImageType(file);
+  if (!imageType) throw new Error("Use a JPEG, PNG, WebP or AVIF cover image.");
 
   const client = configureCloudinary();
   const buffer = Buffer.from(await file.arrayBuffer());
-  const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
-    const uploadStream = client.uploader.upload_stream as unknown as (
-      options: {
-        folder: string;
-        public_id: string;
-        resource_type: "image";
-        overwrite: boolean;
-        allowed_formats: string[];
-      },
-      callback: (error?: unknown, result?: { secure_url: string; public_id: string }) => void,
-    ) => NodeJS.WritableStream;
-    const stream = uploadStream({
+  let result;
+  try {
+    result = await client.uploader.upload(`data:${imageType};base64,${buffer.toString("base64")}`, {
       folder,
       public_id: randomUUID(),
       resource_type: "image",
       overwrite: false,
       allowed_formats: ["jpg", "jpeg", "png", "webp", "avif"],
-    }, (error, uploadResult) => {
-      if (error) {
-        reject(
-          new Error(
-            cloudinaryErrorMessage(error) ||
-              "Cloudinary returned an unknown upload error.",
-          ),
-        );
-      } else if (!uploadResult?.secure_url || !uploadResult.public_id) {
-        reject(new Error("Cloudinary returned an incomplete upload result."));
-      } else {
-        resolve({ secure_url: uploadResult.secure_url, public_id: uploadResult.public_id });
-      }
     });
-    stream.end(buffer);
-  });
+  } catch (error) {
+    throw new Error(cloudinaryErrorMessage(error) || "Cloudinary returned an unknown upload error.");
+  }
+  if (!result?.secure_url || !result.public_id) throw new Error("Cloudinary returned an incomplete upload result.");
   return { url: result.secure_url, publicId: result.public_id };
 }
 
 export async function uploadNewsCover(file: File): Promise<{ url: string; publicId: string }> {
   return uploadCloudinaryImage(file, "simak/news/covers");
+}
+
+export function imageUploadFailure(error: unknown): { error: string; status: number } {
+  const message = error instanceof Error ? error.message : "";
+  if (message.includes("not configured")) return { error: "Cloudinary is not configured on the server.", status: 503 };
+  if (message.includes("Cover images") || message.includes("Use a JPEG")) return { error: message, status: 400 };
+  if (/invalid.*(api|signature)|unauthori[sz]ed|authentication|http 401/i.test(message)) {
+    return { error: "Cloudinary rejected the server credentials. Check the cloud name, API key and secret.", status: 502 };
+  }
+  if (/timeout|timed out|enotfound|econn|network|socket/i.test(message)) {
+    return { error: "The server could not reach Cloudinary. Please try again.", status: 502 };
+  }
+  return { error: "Cloudinary could not upload the image. Check the server logs for details.", status: 502 };
 }
 
 export async function deleteCloudinaryAsset(publicId: string): Promise<void> {

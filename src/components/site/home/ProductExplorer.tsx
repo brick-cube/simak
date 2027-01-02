@@ -9,17 +9,19 @@ import {
   Database,
   Fish,
 } from "lucide-react";
+import type { ProductSpecifications } from "@/lib/product-specifications";
 
 export type PublicProductImage = {
   url: string;
   altText: string;
 };
 
-export type PublicRangeProduct = {
+export type PublicRangeProduct = ProductSpecifications & {
   id: number;
   name: string;
   slug: string;
   summary: string | null;
+  description: string | null;
   images: PublicProductImage[];
 };
 

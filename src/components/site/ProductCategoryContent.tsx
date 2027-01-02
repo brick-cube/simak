@@ -39,6 +39,8 @@ export default async function ProductCategoryContent({
         title={range.name}
         navigationLabel="Our Products"
         excerpt={range.description || `Explore the SIMAK ${range.name} range.`}
+        breadcrumbs={[{ label: "Products", href: "/products" }, { label: range.name }]}
+        backLink={{ label: "Back to products", href: "/products" }}
       />
 
       <section className="bg-background px-6 py-14 sm:px-10 sm:py-20">
@@ -51,6 +53,7 @@ export default async function ProductCategoryContent({
                   key={product.id}
                   className="overflow-hidden rounded-[24px] border border-border bg-white"
                 >
+                  <Link href={`/products/${encodeURIComponent(range.slug)}/${encodeURIComponent(product.slug)}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-2">
                   <div className="relative aspect-[9/5] overflow-hidden bg-[#dff2fb]">
                     {image ? (
                       <Image
@@ -59,7 +62,7 @@ export default async function ProductCategoryContent({
                         fill
                         unoptimized
                         sizes="(max-width: 640px) 92vw, (max-width: 1280px) 46vw, 31vw"
-                        className="object-contain"
+                        className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                     ) : (
                       <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">
@@ -70,6 +73,7 @@ export default async function ProductCategoryContent({
                   <h2 className="flex min-h-[72px] items-center justify-center px-4 py-4 text-center text-base font-semibold text-action-deep sm:text-lg">
                     {product.name}
                   </h2>
+                  </Link>
                 </article>
               );
             })}

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'364ea0240996bc7fbe45bc52f0aa0150405e93d33916fd0ffa2ebe1b99978534'>;
+  StorageHashBase<'56de48ca347bd49079e8afd4ddb8b1d3cb67f3cd305008b1cdee273961879aa3'>;
 export type ExecutionHash =
   ExecutionHashBase<'d9d37912e17fbb7bf6a5e755794faa2cf01088712664696c7803956deeca0981'>;
 export type ProfileHash =
@@ -634,16 +634,24 @@ export namespace Models {
     readonly [RelationKeys]?: 'page';
   };
   export type public_Product = {
+    arabicName: FieldOutputTypes['public']['Product']['arabicName'];
+    cansPerCase: FieldOutputTypes['public']['Product']['cansPerCase'];
     categoryId: FieldOutputTypes['public']['Product']['categoryId'];
     createdAt: FieldOutputTypes['public']['Product']['createdAt'];
+    cut: FieldOutputTypes['public']['Product']['cut'];
     description: FieldOutputTypes['public']['Product']['description'];
+    drainedWeight: FieldOutputTypes['public']['Product']['drainedWeight'];
     id: FieldOutputTypes['public']['Product']['id'];
     name: FieldOutputTypes['public']['Product']['name'];
+    netWeight: FieldOutputTypes['public']['Product']['netWeight'];
+    origin: FieldOutputTypes['public']['Product']['origin'];
+    packingMedium: FieldOutputTypes['public']['Product']['packingMedium'];
     publishedAt: FieldOutputTypes['public']['Product']['publishedAt'];
     seoDescription: FieldOutputTypes['public']['Product']['seoDescription'];
     seoTitle: FieldOutputTypes['public']['Product']['seoTitle'];
     slug: FieldOutputTypes['public']['Product']['slug'];
     sortOrder: FieldOutputTypes['public']['Product']['sortOrder'];
+    species: FieldOutputTypes['public']['Product']['species'];
     status: FieldOutputTypes['public']['Product']['status'];
     summary: FieldOutputTypes['public']['Product']['summary'];
     updatedAt: FieldOutputTypes['public']['Product']['updatedAt'];
@@ -1763,6 +1771,18 @@ type ContractBase = Omit<
             };
             readonly Product: {
               columns: {
+                readonly arabicName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cansPerCase: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly categoryId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1777,7 +1797,19 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly cut: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly drainedWeight: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1797,6 +1829,24 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly netWeight: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly origin: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly packingMedium: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly publishedAt: {
@@ -1832,6 +1882,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
+                  readonly many: false;
+                };
+                readonly species: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly status: {
@@ -3199,6 +3255,14 @@ type ContractBase = Omit<
           };
           readonly Product: {
             readonly fields: {
+              readonly arabicName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cansPerCase: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly categoryId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3211,7 +3275,15 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly cut: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly drainedWeight: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -3221,6 +3293,18 @@ type ContractBase = Omit<
               };
               readonly name: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly netWeight: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly origin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly packingMedium: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly publishedAt: {
@@ -3246,6 +3330,10 @@ type ContractBase = Omit<
               readonly sortOrder: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly species: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -3304,16 +3392,24 @@ type ContractBase = Omit<
               readonly table: 'Product';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly arabicName: { readonly column: 'arabicName' };
+                readonly cansPerCase: { readonly column: 'cansPerCase' };
                 readonly categoryId: { readonly column: 'categoryId' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly cut: { readonly column: 'cut' };
                 readonly description: { readonly column: 'description' };
+                readonly drainedWeight: { readonly column: 'drainedWeight' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly netWeight: { readonly column: 'netWeight' };
+                readonly origin: { readonly column: 'origin' };
+                readonly packingMedium: { readonly column: 'packingMedium' };
                 readonly publishedAt: { readonly column: 'publishedAt' };
                 readonly seoDescription: { readonly column: 'seoDescription' };
                 readonly seoTitle: { readonly column: 'seoTitle' };
                 readonly slug: { readonly column: 'slug' };
                 readonly sortOrder: { readonly column: 'sortOrder' };
+                readonly species: { readonly column: 'species' };
                 readonly status: { readonly column: 'status' };
                 readonly summary: { readonly column: 'summary' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

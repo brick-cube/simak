@@ -12,7 +12,7 @@ export type FooterDetails = {
 
 const explore = [
   ["About Us", "/about"], ["Facilities", "/facilities"], ["Products", "/products"],
-  ["Quality", "/quality-certifications"], ["Sustainability", "/sustainability"],
+  ["Quality", "/quality"], ["Sustainability", "/sustainability"],
 ];
 const companyLinks = [["News", "/news-media"], ["Careers", "/careers"], ["Contact", "/contact"]];
 const footerGroups = [{ title: "Explore", links: explore }, { title: "Company", links: companyLinks }];

@@ -20,6 +20,10 @@ export const categorySchema = z.object({
 export const productSchema = z.object({
   categoryId: z.number().int().positive(), name: z.string().trim().min(1).max(180), slug: slugSchema,
   summary: optionalText(500), description: optionalText(30000),
+  arabicName: optionalText(180), species: optionalText(120),
+  packingMedium: optionalText(120), cut: optionalText(120),
+  netWeight: optionalText(80), drainedWeight: optionalText(80),
+  cansPerCase: optionalText(80), origin: optionalText(120),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
   seoTitle: optionalText(180), seoDescription: optionalText(500), sortOrder: z.number().int().min(0).max(10000).default(0),
   images: z.array(imageSchema).max(10).default([]),

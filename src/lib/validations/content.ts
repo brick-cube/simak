@@ -36,7 +36,10 @@ export const corporateSlugs = [
 ] as const;
 
 export const corporatePageSections: Record<(typeof corporateSlugs)[number], { key: string; label: string; sortOrder: number }[]> = {
-  home: [{ key: "home-introduction", label: "Company introduction", sortOrder: 0 }],
+  home: [
+    { key: "home-introduction", label: "Company introduction", sortOrder: 0 },
+    { key: "home-sustainability", label: "Homepage sustainability", sortOrder: 1 },
+  ],
   "about-isfc": [
     { key: "company-profile", label: "Company profile", sortOrder: 0 },
   ],
@@ -44,9 +47,8 @@ export const corporatePageSections: Record<(typeof corporateSlugs)[number], { ke
   products: [{ key: "products-introduction", label: "Products introduction", sortOrder: 0 }],
   "quality-certifications": [
     { key: "quality-commitment", label: "Quality commitment", sortOrder: 0 },
-    { key: "certifications-introduction", label: "Certifications introduction", sortOrder: 1 },
   ],
-  sustainability: [{ key: "sustainability-introduction", label: "Sustainability introduction", sortOrder: 0 }],
+  sustainability: [{ key: "sustainability-giving-back", label: "Giving back", sortOrder: 0 }],
   "news-media": [{ key: "news-introduction", label: "News and media introduction", sortOrder: 0 }],
   careers: [{ key: "careers-introduction", label: "Careers introduction", sortOrder: 0 }],
   contact: [{ key: "contact-details", label: "Contact details", sortOrder: 0 }],

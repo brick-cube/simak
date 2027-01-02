@@ -1,10 +1,12 @@
 import { Suspense } from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { io } from "next/cache";
 import CorporatePageContent, { type CorporateSection } from "@/components/site/CorporatePageContent";
 import CorporatePageHeader from "@/components/site/CorporatePageHeader";
 import AboutPageContent from "@/components/site/AboutPageContent";
 import FacilitiesPageContent from "@/components/site/FacilitiesPageContent";
+import QualityPageContent from "@/components/site/QualityPageContent";
+import SustainabilityPageContent from "@/components/site/SustainabilityPageContent";
 import { db } from "@/prisma/db";
 
 export function generateStaticParams() {
@@ -13,9 +15,9 @@ export function generateStaticParams() {
     "facilities",
     "about-isfc",
     "facilities-capabilities",
+    "quality",
     "quality-certifications",
     "sustainability",
-    "news-media",
     "careers",
     "contact",
   ].map((slug) => ({ slug }));
@@ -34,7 +36,8 @@ async function CorporatePageData({ params }: Pick<PageProps<"/[slug]">, "params"
   const { slug } = await params;
   if (slug === "about-isfc") redirect("/about");
   if (slug === "facilities-capabilities") redirect("/facilities");
-  const contentSlug = slug === "about" ? "about-isfc" : slug === "facilities" ? "facilities-capabilities" : slug;
+  if (slug === "quality-certifications") permanentRedirect("/quality");
+  const contentSlug = slug === "about" ? "about-isfc" : slug === "facilities" ? "facilities-capabilities" : slug === "quality" ? "quality-certifications" : slug;
   if (slug === "home") notFound();
   const page = await db.orm.public.Page.where({ slug: contentSlug, status: "PUBLISHED" })
     .include("sections", (sections) => sections.where({ isVisible: true }).orderBy((section) => section.sortOrder.asc()))
@@ -55,6 +58,30 @@ async function CorporatePageData({ params }: Pick<PageProps<"/[slug]">, "params"
     const images = facilityAssets.map((asset) => ({ url: asset.url, altText: asset.altText || asset.title, title: asset.title }));
     const stats = { annual_cans: settings.annual_cans || "100M+", raw_fish_capacity: settings.raw_fish_capacity || "30,000 MT", facility_area: settings.facility_area || "85,000 m²", export_markets: settings.export_markets || "19" };
     return <FacilitiesPageContent title={page.title} navigationLabel={page.navigationLabel} excerpt={page.excerpt} stats={stats} images={images} footer={{ company: settings.company_name || "International Sea Food Company (SAOC)", address: settings.contact_address || "Duqm, Sultanate of Oman", email: settings.contact_email || "sales@isfc.om", phone: settings.contact_phone || "+968 9138 4383", text: settings.footer_text }} />;
+  }
+  if (contentSlug === "quality-certifications") {
+    const siteSettings = await db.orm.public.SiteSetting.all();
+    const settings = Object.fromEntries(siteSettings.map((setting) => [setting.key, setting.value]));
+    return <QualityPageContent title={page.title} navigationLabel={page.navigationLabel} excerpt={page.excerpt}
+      sections={page.sections} footer={{
+        company: settings.company_name || "International Sea Food Company (SAOC)",
+        address: settings.contact_address || "Duqm, Sultanate of Oman",
+        email: settings.contact_email || "sales@isfc.om",
+        phone: settings.contact_phone || "+968 9138 4383",
+        text: settings.footer_text,
+      }} />;
+  }
+  if (contentSlug === "sustainability") {
+    const siteSettings = await db.orm.public.SiteSetting.all();
+    const settings = Object.fromEntries(siteSettings.map((setting) => [setting.key, setting.value]));
+    return <SustainabilityPageContent title={page.title} navigationLabel={page.navigationLabel} excerpt={page.excerpt}
+      sections={page.sections} footer={{
+        company: settings.company_name || "International Sea Food Company (SAOC)",
+        address: settings.contact_address || "Duqm, Sultanate of Oman",
+        email: settings.contact_email || "sales@isfc.om",
+        phone: settings.contact_phone || "+968 9138 4383",
+        text: settings.footer_text,
+      }} />;
   }
   return <main><CorporatePageHeader title={page.title} navigationLabel={page.navigationLabel} excerpt={page.excerpt} /><CorporatePageContent sections={page.sections as CorporateSection[]} /></main>;
 }

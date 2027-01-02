@@ -12,7 +12,7 @@ const links = [
   { label: "About Us", href: "/about" },
   { label: "Facilities", href: "/facilities" },
   { label: "Products", href: "/products" },
-  { label: "Quality", href: "/quality-certifications" },
+  { label: "Quality", href: "/quality" },
   { label: "Sustainability", href: "/sustainability" },
   { label: "News", href: "/news-media" },
   { label: "Careers", href: "/careers" },

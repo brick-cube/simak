@@ -1,8 +1,11 @@
 import { io } from "next/cache";
 import HomeRangeExplorer from "./HomeRangeExplorer";
-import type { HomepageStats } from "./HeroAndStats";
+import { StatsSection, type HomepageStats } from "./HeroAndStats";
 import type { FacilityImage } from "./CompanySections";
-import { HomeNumbers, HomeCompany, HomeProcess, HomeTrade, HomeFacility, HomeSustainability, HomeMarkets, HomeQuality, HomeClosing } from "./HomeEditorial";
+import { HomeCompany, HomeTrade, HomeFacility, HomeQuality, HomeClosing } from "./HomeEditorial";
+import HomeSustainability from "./HomeSustainability";
+import HomeProcess from "./HomeProcess";
+import MarketsMap from "./markets-preview/MarketsMap";
 import { ContactFooter } from "./ClosingSections";
 import { db } from "@/prisma/db";
 import { getPublicProductRanges } from "@/lib/site-products";
@@ -73,6 +76,9 @@ export async function HomePageContent() {
   const sustainabilityIntro = sustainabilityPage?.sections.find(
     (section) => section.sectionKey === "sustainability-introduction",
   );
+  const homeSustainability = homeSections.find(
+    (section) => section.sectionKey === "home-sustainability",
+  );
   const sustainabilityAsset = sustainabilityAssets[0];
   const footer = {
     company: settings.company_name || "International Sea Food Company (SAOC)",
@@ -84,7 +90,7 @@ export async function HomePageContent() {
 
   return (
     <>
-      <HomeNumbers values={stats} />
+      <StatsSection values={stats} />
       <HomeRangeExplorer ranges={ranges} />
       <HomeCompany
         heading={companyIntro?.heading?.trim() || "The future of seafood starts with the ocean"}
@@ -96,12 +102,12 @@ export async function HomePageContent() {
       <HomeTrade />
       <HomeFacility images={facilityImages} />
       <HomeSustainability
-        heading={sustainabilityIntro?.heading?.trim() || "Protecting what feeds us"}
-        text={sustainabilityIntro?.body?.trim() || "We work to protect marine life and make better use of the resources that sustain our operations."}
-        imageUrl={sustainabilityAsset?.url || sustainabilityIntro?.imageUrl || companyImage}
-        imageAlt={sustainabilityAsset?.altText || sustainabilityAsset?.title || sustainabilityIntro?.imageAlt || "Sustainability at SIMAK"}
+        heading={homeSustainability?.heading?.trim() || sustainabilityIntro?.heading?.trim() || "Protecting what feeds us"}
+        text={homeSustainability?.body?.trim() || sustainabilityIntro?.body?.trim() || "We work to protect marine life and make better use of the resources that sustain our operations."}
+        imageUrl={homeSustainability?.imageUrl || sustainabilityAsset?.url || sustainabilityIntro?.imageUrl || "/home/sustainability.jpg"}
+        imageAlt={homeSustainability?.imageAlt || sustainabilityAsset?.altText || sustainabilityAsset?.title || sustainabilityIntro?.imageAlt || "Sustainability at SIMAK"}
       />
-      <HomeMarkets count={stats.export_markets} />
+      <div id="markets" className="scroll-mt-24"><MarketsMap /></div>
       <HomeQuality />
       <HomeClosing />
       <ContactFooter details={footer} />

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import TinyMceEditor from "@/components/admin/news/TinyMceEditor";
+import { uploadNewsImage } from "@/lib/upload-news-image";
 
 type Attachment = { title: string; url: string };
 type Values = { title: string; slug: string; excerpt: string; content: string; coverImageUrl: string; coverImageAlt: string; authorName: string; status: "DRAFT" | "PUBLISHED" | "ARCHIVED"; publishedAt: string; seoTitle: string; seoDescription: string; attachments: Attachment[] };
@@ -18,6 +19,7 @@ export default function NewsEditor({ articleId }: { articleId?: number }) {
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState("");
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const uploadedCover = useRef<{ file: File; url: string } | null>(null);
   useEffect(() => {
     if (!coverFile) { setCoverPreview(""); return; }
     const preview = URL.createObjectURL(coverFile);
@@ -40,10 +42,17 @@ export default function NewsEditor({ articleId }: { articleId?: number }) {
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true);
     try {
-      const payload = { ...form, excerpt: form.excerpt || null, coverImageUrl: form.coverImageUrl || null, coverImageAlt: form.coverImageAlt || null, authorName: form.authorName || null, seoTitle: form.seoTitle || null, seoDescription: form.seoDescription || null, publishedAt: form.publishedAt ? new Date(form.publishedAt).toISOString() : null, attachments: form.attachments.filter((item) => item.title.trim() && item.url.trim()) };
+      let coverUrl = form.coverImageUrl;
+      if (coverFile) {
+        if (uploadedCover.current?.file !== coverFile) {
+          const url = await uploadNewsImage(coverFile, "cover", coverFile.name);
+          uploadedCover.current = { file: coverFile, url };
+        }
+        coverUrl = uploadedCover.current.url;
+      }
+      const payload = { ...form, excerpt: form.excerpt || null, coverImageUrl: coverUrl || null, coverImageAlt: form.coverImageAlt || null, authorName: form.authorName || null, seoTitle: form.seoTitle || null, seoDescription: form.seoDescription || null, publishedAt: form.publishedAt ? new Date(form.publishedAt).toISOString() : null, attachments: form.attachments.filter((item) => item.title.trim() && item.url.trim()) };
       const formData = new FormData();
       formData.set("article", JSON.stringify(payload));
-      if (coverFile) formData.set("coverImage", coverFile);
       const response = await fetch(articleId ? `/api/admin/news/${articleId}` : "/api/admin/news", { method: articleId ? "PUT" : "POST", body: formData });
       const data = await response.json(); if (!response.ok) throw new Error(data.error ?? "Could not save article.");
       toast.success(articleId ? "Article updated." : "Article created."); router.push("/admin/news"); router.refresh();

@@ -1766,6 +1766,20 @@
           },
           "Product": {
             "fields": {
+              "arabicName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cansPerCase": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "categoryId": {
                 "nullable": false,
                 "type": {
@@ -1783,7 +1797,21 @@
                   }
                 }
               },
+              "cut": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "drainedWeight": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1799,6 +1827,27 @@
               },
               "name": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "netWeight": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "origin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "packingMedium": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1839,6 +1888,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "species": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1923,20 +1979,41 @@
             },
             "storage": {
               "fields": {
+                "arabicName": {
+                  "column": "arabicName"
+                },
+                "cansPerCase": {
+                  "column": "cansPerCase"
+                },
                 "categoryId": {
                   "column": "categoryId"
                 },
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "cut": {
+                  "column": "cut"
+                },
                 "description": {
                   "column": "description"
+                },
+                "drainedWeight": {
+                  "column": "drainedWeight"
                 },
                 "id": {
                   "column": "id"
                 },
                 "name": {
                   "column": "name"
+                },
+                "netWeight": {
+                  "column": "netWeight"
+                },
+                "origin": {
+                  "column": "origin"
+                },
+                "packingMedium": {
+                  "column": "packingMedium"
                 },
                 "publishedAt": {
                   "column": "publishedAt"
@@ -1952,6 +2029,9 @@
                 },
                 "sortOrder": {
                   "column": "sortOrder"
+                },
+                "species": {
+                  "column": "species"
                 },
                 "status": {
                   "column": "status"
@@ -3627,6 +3707,16 @@
                 }
               ],
               "columns": {
+                "arabicName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cansPerCase": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "categoryId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -3644,7 +3734,17 @@
                     "precision": 3
                   }
                 },
+                "cut": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "drainedWeight": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -3662,6 +3762,21 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "netWeight": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "origin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "packingMedium": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "publishedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -3694,6 +3809,11 @@
                     "value": 0
                   },
                   "nullable": false
+                },
+                "species": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -4199,7 +4319,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "364ea0240996bc7fbe45bc52f0aa0150405e93d33916fd0ffa2ebe1b99978534"
+    "storageHash": "56de48ca347bd49079e8afd4ddb8b1d3cb67f3cd305008b1cdee273961879aa3"
   },
   "execution": {
     "executionHash": "d9d37912e17fbb7bf6a5e755794faa2cf01088712664696c7803956deeca0981",

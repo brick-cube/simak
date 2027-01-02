@@ -1,5 +1,5 @@
 import { getApiAdmin } from "@/lib/auth/api";
-import { deleteCloudinaryAsset, uploadNewsCover } from "@/lib/cloudinary";
+import { deleteCloudinaryAsset, imageUploadFailure, uploadNewsCover } from "@/lib/cloudinary";
 import { sanitizeArticleContent } from "@/lib/news-article-content";
 import { readNewsSaveRequest } from "@/lib/news-request";
 import { newsArticleSchema } from "@/lib/validations/news";
@@ -35,8 +35,8 @@ export async function POST(request: Request) {
     catch (error) {
       const message = error instanceof Error ? error.message : "";
       console.error("Cloudinary news cover upload failed:", message || "Unknown provider error.");
-      const status = message.includes("not configured") ? 503 : message.includes("Cover images") || message.includes("Use a JPEG") ? 400 : 502;
-      return Response.json({ error: status === 503 ? "Cover image upload is not configured on the server." : status === 400 ? message : "Cloudinary could not upload the cover image." }, { status });
+      const failure = imageUploadFailure(error);
+      return Response.json({ error: failure.error }, { status: failure.status });
     }
   }
   try {

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { uploadNewsImage } from "@/lib/upload-news-image";
 
 const Editor = dynamic(
   () => import("@tinymce/tinymce-react").then((module) => module.Editor),
@@ -17,8 +18,15 @@ export default function TinyMceEditor({ value, onChange }: { value: string; onCh
       init={{
         height: 440,
         menubar: false,
-        plugins: "advlist autolink lists link charmap anchor searchreplace visualblocks code fullscreen insertdatetime media table preview help wordcount",
-        toolbar: "undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link table | removeformat | code",
+        plugins: "advlist autolink lists link image charmap anchor searchreplace visualblocks code fullscreen insertdatetime media table preview help wordcount",
+        toolbar: "undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | removeformat | code",
+        automatic_uploads: true,
+        images_file_types: "jpeg,jpg,png,webp,avif",
+        images_upload_handler: async (blobInfo: { blob: () => Blob; filename: () => string }, progress: (percent: number) => void) => {
+          const url = await uploadNewsImage(blobInfo.blob(), "inline", blobInfo.filename());
+          progress(100);
+          return url;
+        },
         content_style: "body { font-family: Arial, sans-serif; font-size: 14px; line-height: 1.65; } p { margin: 0 0 1em; }",
         link_default_target: "_blank",
         link_target_list: [{ title: "New window", value: "_blank" }, { title: "Same window", value: "_self" }],

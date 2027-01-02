@@ -5,16 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import LandscapeImageCropper from "./LandscapeImageCropper";
+import { productSpecificationFields, productSpecificationForm, productSpecificationData, type ProductSpecifications } from "@/lib/product-specifications";
 
-type Category = { id: number; name: string; isActive: boolean };
+type Category = { id: number; name: string; isActive: boolean; preparations?: string[]; cuts?: string[] };
 type ImageItem = { url: string; altText: string; caption: string; file?: File; localId?: number; cropPending?: boolean };
-type ProductData = { id: number; categoryId: number; name: string; slug: string; summary: string | null; description: string | null; status: "DRAFT" | "PUBLISHED" | "ARCHIVED"; seoTitle: string | null; seoDescription: string | null; sortOrder: number; images: ImageItem[] };
+type ProductData = Partial<ProductSpecifications> & { id: number; categoryId: number; name: string; slug: string; summary: string | null; description: string | null; status: "DRAFT" | "PUBLISHED" | "ARCHIVED"; seoTitle: string | null; seoDescription: string | null; sortOrder: number; images: ImageItem[] };
 const blankImage: ImageItem = { url: "", altText: "", caption: "" };
 
 export default function ProductEditor({ productId }: { productId?: number }) {
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [form, setForm] = useState({ categoryId: 0, name: "", slug: "", summary: "", description: "", status: "DRAFT" as ProductData["status"], seoTitle: "", seoDescription: "", sortOrder: 0, images: [] as ImageItem[] });
+  const [form, setForm] = useState({ categoryId: 0, name: "", slug: "", summary: "", description: "", ...productSpecificationForm(), status: "DRAFT" as ProductData["status"], seoTitle: "", seoDescription: "", sortOrder: 0, images: [] as ImageItem[] });
   const [loading, setLoading] = useState(Boolean(productId));
   const [saving, setSaving] = useState(false);
   const nextImageId = useRef(0);
@@ -32,7 +33,7 @@ export default function ProductEditor({ productId }: { productId?: number }) {
           if (!productResponse.ok) throw new Error(productData.error ?? "Could not load product.");
           const product = productData.product as ProductData;
           if (active) nextImageId.current = product.images.length;
-          if (active) setForm({ categoryId: product.categoryId, name: product.name, slug: product.slug, summary: product.summary ?? "", description: product.description ?? "", status: product.status, seoTitle: product.seoTitle ?? "", seoDescription: product.seoDescription ?? "", sortOrder: product.sortOrder, images: product.images.map((image, index) => ({ localId: index, url: image.url, altText: image.altText ?? "", caption: image.caption ?? "" })) });
+          if (active) setForm({ categoryId: product.categoryId, name: product.name, slug: product.slug, summary: product.summary ?? "", description: product.description ?? "", ...productSpecificationForm(product), status: product.status, seoTitle: product.seoTitle ?? "", seoDescription: product.seoDescription ?? "", sortOrder: product.sortOrder, images: product.images.map((image, index) => ({ localId: index, url: image.url, altText: image.altText ?? "", caption: image.caption ?? "" })) });
         }
       } catch (error) { toast.error(error instanceof Error ? error.message : "Could not load editor."); }
       finally { if (active) setLoading(false); }
@@ -49,7 +50,7 @@ export default function ProductEditor({ productId }: { productId?: number }) {
     setSaving(true);
     try {
       const images = form.images.filter((image) => image.file || image.url.trim());
-      const payload = { ...form, summary: form.summary || null, description: form.description || null, seoTitle: form.seoTitle || null, seoDescription: form.seoDescription || null, images: images.map((image, index) => {
+      const payload = { ...form, ...productSpecificationData(form), summary: form.summary || null, description: form.description || null, seoTitle: form.seoTitle || null, seoDescription: form.seoDescription || null, images: images.map((image, index) => {
         if (image.file) return { altText: image.altText || null, caption: image.caption || null, uploadIndex: index };
         return { url: image.url, altText: image.altText || null, caption: image.caption || null };
       }) };
@@ -72,6 +73,20 @@ export default function ProductEditor({ productId }: { productId?: number }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6">
         <section className="space-y-4 rounded-xl border border-border bg-surface p-5"><h2 className="font-semibold">Product details</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="Product name"><input required maxLength={180} value={form.name} onChange={(event) => updateName(event.target.value)} className={inputClass} /></Field><Field label="Category"><select required value={form.categoryId} onChange={(event) => update("categoryId", Number(event.target.value))} className={inputClass}><option value={0}>Select category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></Field></div><Field label="URL slug"><input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={120} value={form.slug} onChange={(event) => update("slug", event.target.value)} className={inputClass} /><span className="text-xs text-muted">Lowercase letters, numbers and hyphens.</span></Field><Field label="Summary"><textarea maxLength={500} rows={3} value={form.summary} onChange={(event) => update("summary", event.target.value)} className={inputClass} /></Field><Field label="Description"><textarea maxLength={30000} rows={8} value={form.description} onChange={(event) => update("description", event.target.value)} className={inputClass} /></Field></section>
+        <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
+          <h2 className="font-semibold">Product specifications</h2>
+          <p className="text-xs text-muted">These values appear on the product detail page and spec sheet. Leave unavailable values blank.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {productSpecificationFields.map(([key, label]) => <Field key={key} label={label}>
+              <input value={form[key]} dir={key === "arabicName" ? "rtl" : undefined} lang={key === "arabicName" ? "ar" : undefined}
+                maxLength={key === "arabicName" ? 180 : 120} list={key === "packingMedium" || key === "cut" ? `product-${key}-options` : undefined}
+                placeholder={key === "netWeight" ? "170 g" : key === "drainedWeight" ? "120 g" : key === "cansPerCase" ? "48 / 24" : key === "origin" ? "Made in Oman" : undefined}
+                onChange={(event) => update(key, event.target.value)} className={inputClass} />
+            </Field>)}
+          </div>
+          <datalist id="product-packingMedium-options">{categories.find((category) => category.id === form.categoryId)?.preparations?.map((value) => <option key={value} value={value} />)}</datalist>
+          <datalist id="product-cut-options">{categories.find((category) => category.id === form.categoryId)?.cuts?.map((value) => <option key={value} value={value} />)}</datalist>
+        </section>
         <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
           <div className="flex items-center justify-between">
             <div><h2 className="font-semibold">Image gallery</h2><p className="mt-1 text-xs text-muted">Crop images to 16:9 before saving to Cloudinary. Maximum 10 images.</p></div>

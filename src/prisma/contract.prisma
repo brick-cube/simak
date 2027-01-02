@@ -164,6 +164,14 @@ model Product {
   slug           String             @unique
   summary        String?
   description    String?
+  arabicName     String?
+  species        String?
+  packingMedium  String?
+  cut            String?
+  netWeight      String?
+  drainedWeight  String?
+  cansPerCase    String?
+  origin         String?
   images         ProductImage[]
   highlights     HomepageHighlight[]
   status         ContentStatus      @default(DRAFT)

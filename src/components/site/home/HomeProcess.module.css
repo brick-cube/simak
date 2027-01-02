@@ -1,0 +1,86 @@
+.accent {
+  background: linear-gradient(90deg, #123c70, #38bdf8, #123c70);
+  background-size: 200% 100%;
+  animation: flow 4s linear infinite;
+}
+
+.illustration {
+  width: min(100%, 380px);
+  margin-top: 20px;
+  color: #2384ad;
+}
+
+.illustration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.can {
+  animation: convey 6s linear infinite;
+}
+
+.route {
+  animation: route-flow 2s linear infinite;
+}
+
+.parcel {
+  animation: dispatch 6s ease-in-out infinite;
+}
+
+.ship {
+  transform-origin: 320px 105px;
+  animation: sail 3.5s ease-in-out infinite;
+}
+
+.water {
+  animation: water-flow 3s ease-in-out infinite;
+}
+
+.number {
+  animation: number-highlight 11.2s ease-in-out infinite;
+}
+
+@keyframes flow {
+  to { background-position: 200% 0; }
+}
+
+@keyframes convey {
+  from { transform: translateX(-32px); }
+  to { transform: translateX(170px); }
+}
+
+@keyframes route-flow {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes dispatch {
+  0%, 35% { transform: translate(0, 0); opacity: 0; }
+  40% { opacity: 1; }
+  55% { transform: translate(35px, -15px); opacity: 1; }
+  72% { transform: translate(70px, -2px); opacity: 1; }
+  78%, 100% { transform: translate(76px, 12px); opacity: 0; }
+}
+
+@keyframes sail {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-2px) rotate(1deg); }
+}
+
+@keyframes water-flow {
+  0%, 100% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+}
+
+@keyframes number-highlight {
+  0%, 12.5%, 100% { color: #197cae; }
+  5% { color: #123c70; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accent, .can, .route, .parcel, .ship, .water, .number { animation: none; }
+  .parcel { opacity: 0; }
+  .can:nth-child(2) { transform: translateX(25px); }
+  .can:nth-child(3) { transform: translateX(65px); }
+  .can:nth-child(4) { transform: translateX(105px); }
+}

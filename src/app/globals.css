@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+.news-article-body :where(p, ul, ol, blockquote, table) { margin-block: 1em; }
+.news-article-body :where(h1, h2, h3, h4) {
+  color: #12345c;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-block: 1.5em 0.5em;
+}
+.news-article-body h1 { font-size: 1.8em; }
+.news-article-body h2 { font-size: 1.5em; }
+.news-article-body h3 { font-size: 1.25em; }
+.news-article-body :where(ul, ol) { padding-left: 1.5em; }
+.news-article-body ul { list-style: disc; }
+.news-article-body ol { list-style: decimal; }
+.news-article-body blockquote { border-left: 3px solid #197cae; padding-left: 1em; color: #526477; }
+.news-article-body a { color: #075a9b; text-decoration: underline; }
+.news-article-body table { width: 100%; border-collapse: collapse; }
+.news-article-body :where(th, td) { border: 1px solid #d7e2e9; padding: 0.5em; text-align: left; }
+.news-article-body hr { margin-block: 1.5em; border-color: #d7e2e9; }
+
 /* Shared SIMAK theme tokens */
 :root {
   color-scheme: light;

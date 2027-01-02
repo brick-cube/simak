@@ -1,0 +1,67 @@
+.section {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  color: #1f3a68;
+}
+
+.copy h2 {
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+
+.copy p {
+  color: #55647a;
+  line-height: 1.6;
+  margin: 0 0 20px;
+  max-width: 46ch;
+}
+
+.regions { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; }
+.regions button {
+  flex: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid #d3dbe6;
+  border-radius: 99px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.regions button[aria-pressed="true"] {
+  border-color: var(--c, #1f3a68);
+  box-shadow: inset 0 0 0 1px var(--c, #1f3a68);
+  background: #fff;
+}
+.regions button:focus-visible { outline: 3px solid #6fd0ee; }
+.regions span { display: none; color: #55647a; font-size: .92rem; margin-top: 4px; }
+.map { align-self: start; background: #eaf2f7; border-radius: 20px; overflow: hidden; order: -1; }
+.map svg { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 965; }
+.land { fill: #d3dce0; stroke: #fff; stroke-width: .7; vector-effect: non-scaling-stroke; transition: fill .4s; }
+.lane, .overland { fill: none; stroke: #1f3a68; stroke-width: 1.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lane { stroke-dasharray: 5 6; opacity: .5; animation: flow 1.2s linear infinite; }
+.overland { stroke-dasharray: 1 5; opacity: .8; }
+.hull { fill: #1f3a68; stroke: #fff; stroke-width: 1.2; }
+.label { fill: #14223d; stroke: #fff; paint-order: stroke; text-anchor: middle; font-weight: 700; pointer-events: none; }
+@keyframes flow { to { stroke-dashoffset: -11; } }
+@media (prefers-reduced-motion: reduce) { .lane { animation: none; } }
+.copy .picked { margin: 8px 0 0; }
+@container (min-width: 880px) {
+  .copy .picked { display: none; }
+  .copy { grid-column: 1; grid-row: 1; }
+  .map { grid-column: 2; grid-row: 1; order: 0; }
+  .regions { flex-direction: column; gap: 0; overflow: visible; }
+  .regions button { border-width: 0 0 1px; border-radius: 0; padding: 12px; }
+  .regions button[aria-pressed="true"] { box-shadow: inset 4px 0 0 var(--c, #1f3a68); }
+  .regions span { display: block; }
+}
+@media (min-width: 920px) {
+  .section { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; }
+}

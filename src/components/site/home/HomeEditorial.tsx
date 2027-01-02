@@ -5,6 +5,7 @@ import { CountUp } from "./CountUp";
 import type { HomepageStats } from "./HeroAndStats";
 import type { FacilityImage } from "./CompanySections";
 import SiteButton from "@/components/site/SiteButton";
+import { qualityStandards } from "@/lib/quality-standards";
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#17678d]"><span aria-hidden="true" className="h-px w-8 bg-[#238db8]" />{children}</p>;
@@ -90,31 +91,6 @@ export function HomeCompany({ heading: title, paragraphs, imageUrl, imageAlt }: 
   </section>;
 }
 
-const processSteps = [
-  ["Sourcing", "Raw fish from local waters and international suppliers."],
-  ["Intake checks", "Fish is received and inspected before processing."],
-  ["Preparation", "Cleaning, cutting and sorting on the production line."],
-  ["Cooking", "Fish is cooked and trimmed for flavor and texture."],
-  ["Filling and sealing", "Packed in oil, brine or sauce, then sealed."],
-  ["Sterilisation", "Retort processing makes each can shelf-stable."],
-  ["Labelling", "SIMAK or private-label presentation."],
-  ["Dispatch", "Shipped from Duqm to markets abroad."],
-];
-
-export function HomeProcess() {
-  return <section id="process" className="home-blue-grid scroll-mt-24 pt-11 pb-8 sm:py-12 lg:py-16">
-    <Frame><div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-      <div><Eyebrow>Ocean to table</Eyebrow><h2 className={"mt-5 max-w-lg " + heading}>The journey of every can.</h2></div>
-      <div className="grid border-t border-[#cbdbe4] sm:grid-cols-2 sm:gap-x-8">
-        {processSteps.map(([title, detail], i) => <article key={title} className="flex gap-4 border-b border-[#cbdbe4] py-5">
-          <span className="pt-1 text-xs font-bold tracking-wider text-[#197cae]">{String(i + 1).padStart(2, "0")}</span>
-          <div><h3 className="text-lg font-semibold text-[#12345c]">{title}</h3><p className="mt-1 text-sm leading-6 text-[#526477]">{detail}</p></div>
-        </article>)}
-      </div>
-    </div></Frame>
-  </section>;
-}
-
 const tradePoints = [
   ["Scale", "Over 100 million cans a year, with plans for 150 million."],
   ["Location", "Direct access to global shipping routes from Duqm."],
@@ -155,19 +131,6 @@ export function HomeFacility({ images }: { images: FacilityImage[] }) {
   </section>;
 }
 
-export function HomeSustainability({ heading: title, text, imageUrl, imageAlt }: { heading: string; text: string; imageUrl: string; imageAlt: string }) {
-  const commitments = ["Dolphin-safe sourcing", "Less waste", "Renewable energy", "Water stewardship"];
-  return <section id="sustainability" className="scroll-mt-24 bg-white pt-11 pb-8 sm:py-12 lg:py-16">
-    <Frame><div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-      <div><Eyebrow>Sustainability</Eyebrow><h2 className={"mt-5 " + heading}>{title}</h2><p className={"mt-5 max-w-xl " + copy}>{text}</p>
-        <ul className="mt-6 grid grid-cols-2 gap-x-5 border-t border-[#cbdbe4]">{commitments.map((item) =>
-          <li key={item} className="border-b border-[#cbdbe4] py-3 text-sm font-semibold text-[#123c70]">{item}</li>)}</ul>
-        <SiteButton href="/sustainability" variant="outline" className="mt-7">Our commitments</SiteButton>
-      </div>
-      <figure className="relative aspect-[1.2] overflow-hidden rounded-[20px] bg-[#e6eff4]"><Image src={imageUrl} alt={imageAlt} fill unoptimized sizes="(max-width: 1024px) 95vw, 50vw" className="object-cover" /></figure>
-    </div></Frame>
-  </section>;
-}
 
 const regions = [
   ["Gulf (GCC)", "Oman, UAE, Saudi Arabia, Qatar, Bahrain, Kuwait"],
@@ -192,21 +155,14 @@ export function HomeMarkets({ count }: { count: string }) {
   </section>;
 }
 
-const standards = [
-  ["Halal", "Halal certification"], ["HACCP", "Hazard analysis and critical control points"],
-  ["ISO 22000", "Food safety management"], ["ISO 9001", "Quality management"],
-  ["ISO 14001", "Environmental management"], ["ISO 45001", "Occupational health and safety"],
-  ["US FDA", "Compliance"], ["EU", "Compliance"],
-];
-
 export function HomeQuality() {
   return <section id="quality" className="scroll-mt-24 bg-white pt-11 pb-8 sm:py-12 lg:py-16">
     <Frame><div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
       <div><Eyebrow>Quality</Eyebrow><h2 className={"mt-5 " + heading}>Standards we work to.</h2>
-        <SiteButton href="/quality-certifications" variant="outline" className="mt-7">Quality and certifications</SiteButton>
+        <SiteButton href="/quality" variant="outline" className="mt-7">Quality and certifications</SiteButton>
       </div>
       <div className="grid border-t border-[#cbdbe4] sm:grid-cols-2 sm:gap-x-8">
-        {standards.map(([name, detail]) => <article key={name} className="border-b border-[#cbdbe4] py-4">
+          {qualityStandards.map(([name, detail]) => <article key={name} className="border-b border-[#cbdbe4] py-4">
           <h3 className="text-lg font-semibold text-[#12345c]">{name}</h3><p className="mt-1 text-sm leading-6 text-[#526477]">{detail}</p>
         </article>)}
       </div>

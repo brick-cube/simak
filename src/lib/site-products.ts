@@ -1,5 +1,6 @@
 import type { PublicProductRange } from "@/components/site/home/ProductExplorer";
 import { db } from "@/prisma/db";
+import { productSpecificationData, productSpecificationForm } from "@/lib/product-specifications";
 
 export async function getPublicProductRanges(): Promise<PublicProductRange[]> {
   const [categories, products] = await Promise.all([
@@ -39,6 +40,8 @@ export async function getPublicProductRanges(): Promise<PublicProductRange[]> {
       name: product.name,
       slug: product.slug,
       summary: product.summary,
+      description: product.description,
+      ...productSpecificationData(productSpecificationForm(product)),
       images: product.images.map((image) => ({
         url: image.url,
         altText: image.altText ?? product.name,
